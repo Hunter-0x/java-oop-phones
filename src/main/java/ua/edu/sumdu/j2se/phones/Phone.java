@@ -3,50 +3,71 @@ package ua.edu.sumdu.j2se.phones;
 import java.util.Objects;
 
 /**
- * Модель мобільного телефону з перевіркою вхідних даних.
+ * Модель мобільного телефону з агрегацією виробника, кольором enum та лічильником екземплярів.
  */
 public class Phone {
 
-    private String brand;
+    private static int createdCount = 0;
+
+    private Manufacturer manufacturer;
     private String model;
     private double price;
     private int storageGb;
     private int batteryMah;
+    private PhoneColor color;
 
     /**
      * Створює телефон і перевіряє коректність параметрів.
-     *
-     * @throws IllegalArgumentException якщо будь-який параметр некоректний
      */
-    public Phone(String brand, String model, double price, int storageGb, int batteryMah) {
-        setBrand(brand);
+    public Phone(Manufacturer manufacturer, String model, double price,
+                 int storageGb, int batteryMah, PhoneColor color) {
+        setManufacturer(manufacturer);
         setModel(model);
         setPrice(price);
         setStorageGb(storageGb);
         setBatteryMah(batteryMah);
-    }
-
-    public String getBrand() {
-        return brand;
+        setColor(color);
+        createdCount++;
     }
 
     /**
-     * Задає бренд телефону.
+     * Конструктор копіювання.
      */
-    public void setBrand(String brand) {
-        if (brand == null || brand.trim().isEmpty()) {
-            throw new IllegalArgumentException("Бренд не може бути порожнім.");
+    public Phone(Phone other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
         }
-        this.brand = brand.trim();
+        this.manufacturer = new Manufacturer(other.manufacturer);
+        this.model = other.model;
+        this.price = other.price;
+        this.storageGb = other.storageGb;
+        this.batteryMah = other.batteryMah;
+        this.color = other.color;
+        createdCount++;
+    }
+
+    /**
+     * Повертає кількість створених об'єктів Phone.
+     */
+    public static int getCreatedCount() {
+        return createdCount;
+    }
+
+    public Manufacturer getManufacturer() {
+        return new Manufacturer(manufacturer);
+    }
+
+    public void setManufacturer(Manufacturer manufacturer) {
+        if (manufacturer == null) {
+            throw new IllegalArgumentException("Виробник не може бути null.");
+        }
+        this.manufacturer = new Manufacturer(manufacturer);
     }
 
     public String getModel() {
         return model;
     }
 
-    /**
-     * Задає модель телефону.
-     */
     public void setModel(String model) {
         if (model == null || model.trim().isEmpty()) {
             throw new IllegalArgumentException("Модель не може бути порожньою.");
@@ -58,9 +79,6 @@ public class Phone {
         return price;
     }
 
-    /**
-     * Задає ціну телефону (має бути більше 0).
-     */
     public void setPrice(double price) {
         if (price <= 0 || Double.isNaN(price) || Double.isInfinite(price)) {
             throw new IllegalArgumentException("Ціна має бути додатним числом.");
@@ -72,9 +90,6 @@ public class Phone {
         return storageGb;
     }
 
-    /**
-     * Задає обсяг пам'яті в ГБ (має бути більше 0).
-     */
     public void setStorageGb(int storageGb) {
         if (storageGb <= 0) {
             throw new IllegalArgumentException("Обсяг пам'яті має бути більшим за 0 ГБ.");
@@ -86,9 +101,6 @@ public class Phone {
         return batteryMah;
     }
 
-    /**
-     * Задає ємність акумулятора в мА·год (не менше 500).
-     */
     public void setBatteryMah(int batteryMah) {
         if (batteryMah < 500) {
             throw new IllegalArgumentException("Ємність батареї має бути не менше 500 мА·год.");
@@ -96,11 +108,22 @@ public class Phone {
         this.batteryMah = batteryMah;
     }
 
+    public PhoneColor getColor() {
+        return color;
+    }
+
+    public void setColor(PhoneColor color) {
+        if (color == null) {
+            throw new IllegalArgumentException("Колір не може бути null.");
+        }
+        this.color = color;
+    }
+
     @Override
     public String toString() {
-        return "Phone{brand='" + brand + "', model='" + model
-                + "', price=" + price + " грн, storage=" + storageGb
-                + " ГБ, battery=" + batteryMah + " мА·год}";
+        return "Phone{manufacturer=" + manufacturer + ", model='" + model
+                + "', color=" + color + ", price=" + price
+                + " грн, storage=" + storageGb + " ГБ, battery=" + batteryMah + " мА·год}";
     }
 
     @Override
@@ -115,12 +138,13 @@ public class Phone {
         return Double.compare(phone.price, price) == 0
                 && storageGb == phone.storageGb
                 && batteryMah == phone.batteryMah
-                && Objects.equals(brand, phone.brand)
-                && Objects.equals(model, phone.model);
+                && Objects.equals(manufacturer, phone.manufacturer)
+                && Objects.equals(model, phone.model)
+                && color == phone.color;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(brand, model, price, storageGb, batteryMah);
+        return Objects.hash(manufacturer, model, price, storageGb, batteryMah, color);
     }
 }
