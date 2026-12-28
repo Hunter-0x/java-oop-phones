@@ -29,4 +29,16 @@ class StoreTest {
         assertEquals(1, store.searchByPriceRange(30000.0, 40000.0).size());
         assertEquals(1, store.searchByColor(PhoneColor.BLUE).size());
     }
+
+    @Test
+    void shouldFindPhoneByUuidAndHandleInvalidFormat() {
+        Store store = new Store("TechStore", "Суми");
+        Phone phone = new SmartPhone("Samsung", "Galaxy S24", 34999.0, 4000, PhoneColor.TITANIUM, "Android", 256, 50);
+        store.addNewPhone(phone, 1);
+
+        assertNotNull(phone.getUuid());
+        assertSame(phone, store.findByUuid(phone.getUuid().toString()));
+        assertNull(store.findByUuid("00000000-0000-0000-0000-000000000000"));
+        assertThrows(IllegalArgumentException.class, () -> store.findByUuid("not-a-uuid"));
+    }
 }

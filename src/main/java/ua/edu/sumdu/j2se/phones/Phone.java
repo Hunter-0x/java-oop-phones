@@ -1,12 +1,14 @@
 package ua.edu.sumdu.j2se.phones;
 
 import java.util.Objects;
+import java.util.UUID;
 
 /**
- * Абстрактний базовий клас для всіх телефонів із природним сортуванням Comparable.
+ * Абстрактний базовий клас для всіх телефонів із Comparable та Identifiable (UUID).
  */
-public abstract class Phone implements Comparable<Phone> {
+public abstract class Phone implements Comparable<Phone>, Identifiable {
 
+    private final UUID uuid;
     private String brand;
     private String model;
     private double price;
@@ -14,6 +16,7 @@ public abstract class Phone implements Comparable<Phone> {
     private PhoneColor color;
 
     public Phone(String brand, String model, double price, int batteryMah, PhoneColor color) {
+        this.uuid = UUID.randomUUID();
         setBrand(brand);
         setModel(model);
         setPrice(price);
@@ -25,11 +28,24 @@ public abstract class Phone implements Comparable<Phone> {
         if (other == null) {
             throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
         }
+        this.uuid = UUID.randomUUID();
         this.brand = other.brand;
         this.model = other.model;
         this.price = other.price;
         this.batteryMah = other.batteryMah;
         this.color = other.color;
+    }
+
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    /**
+     * Короткий формат відображення для списку GUI (тип, назва, UUID).
+     */
+    public String toShortString() {
+        return getClass().getSimpleName() + ": " + brand + " " + model + " | UUID: " + uuid;
     }
 
     /**
@@ -110,7 +126,7 @@ public abstract class Phone implements Comparable<Phone> {
 
     @Override
     public String toString() {
-        return getDeviceType() + " {brand='" + brand + "', model='" + model
+        return getDeviceType() + " {uuid=" + uuid + ", brand='" + brand + "', model='" + model
                 + "', color=" + color + ", price=" + price
                 + " грн, battery=" + batteryMah + " мА·год}";
     }
