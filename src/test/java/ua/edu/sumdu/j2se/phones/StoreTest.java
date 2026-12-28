@@ -41,4 +41,21 @@ class StoreTest {
         assertNull(store.findByUuid("00000000-0000-0000-0000-000000000000"));
         assertThrows(IllegalArgumentException.class, () -> store.findByUuid("not-a-uuid"));
     }
+
+    @Test
+    void shouldUpdateAndDeletePhonesInStore() {
+        Store store = new Store("TechStore", "Суми");
+        Phone original = new SmartPhone("Samsung", "Galaxy S24", 34999.0, 4000, PhoneColor.TITANIUM, "Android", 256, 50);
+        Phone updated = new SmartPhone("Samsung", "Galaxy S24 Ultra", 49999.0, 5000, PhoneColor.BLACK, "Android", 512, 200);
+        Phone missing = new KeypadPhone("Nokia", "105", 900.0, 1000, PhoneColor.BLACK, 1, true);
+
+        store.addNewPhone(original, 3);
+        assertTrue(store.update(original, updated));
+        assertFalse(store.update(missing, updated));
+        assertEquals(3, store.getQuantityOf(updated));
+
+        assertTrue(store.delete(updated));
+        assertFalse(store.delete(updated));
+        assertEquals(0, store.getUniqueCount());
+    }
 }
