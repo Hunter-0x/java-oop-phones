@@ -10,12 +10,26 @@ public class PhoneApp {
 
     private static final String TXT_FILE = "input.txt";
     private static final String JSON_FILE = "input.json";
+    private static DatabaseManager dbManager = null;
 
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("Практична робота №11 — Магазин Store та обгортки");
+        System.out.println("Практична робота №12 — Збереження у БД (JDBC)");
         System.out.println("Виконав: Свистюр Дмитро Сергійович, група ІН-42/2");
         System.out.println("====================================================");
+
+        if (args.length > 0) {
+            try {
+                dbManager = new DatabaseManager(args[0]);
+                dbManager.initSchema("schema.sql");
+                System.out.println("Підключено БД з конфігурації: " + args[0]);
+            } catch (Exception ex) {
+                System.out.println("Помилка ініціалізації БД: " + ex.getMessage());
+                dbManager = null;
+            }
+        } else {
+            System.out.println("Конфігураційний файл БД не передано через args (запуск без БД).");
+        }
 
         Store store = new Store("TechStore Sumy", "вул. Соборна, 15");
         PhoneFileStorage.loadIntoStore(store, TXT_FILE);
@@ -130,6 +144,14 @@ public class PhoneApp {
                 int quantity = readInt(scanner, "Кількість на складі: ");
                 store.addNewPhone(created, quantity);
                 System.out.println("Додано в магазин: " + created + " (разом: " + store.getQuantityOf(created) + " шт.)");
+                if (dbManager != null) {
+                    try {
+                        dbManager.insertPhone(created);
+                        System.out.println("Запис успішно збережено в таблицю phones.");
+                    } catch (java.sql.SQLException ex) {
+                        System.out.println("Помилка SQL при збереженні: " + ex.getMessage());
+                    }
+                }
             }
         } catch (IllegalArgumentException ex) {
             System.out.println("Помилка: " + ex.getMessage());
