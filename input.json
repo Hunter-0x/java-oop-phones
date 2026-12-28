@@ -1,0 +1,56 @@
+[
+  {
+    "brand": "Nokia",
+    "model": "Classic",
+    "price": 1500.0,
+    "batteryMah": 1200,
+    "color": "BLACK",
+    "type": "Phone"
+  },
+  {
+    "osName": "Android",
+    "storageGb": 256,
+    "cameraMp": 50,
+    "brand": "Samsung",
+    "model": "Galaxy S24",
+    "price": 34999.0,
+    "batteryMah": 4000,
+    "color": "TITANIUM",
+    "type": "SmartPhone"
+  },
+  {
+    "refreshRateHz": 165,
+    "hasActiveCooling": true,
+    "osName": "Android",
+    "storageGb": 512,
+    "cameraMp": 50,
+    "brand": "ASUS",
+    "model": "ROG Phone 8",
+    "price": 44999.0,
+    "batteryMah": 5500,
+    "color": "BLACK",
+    "type": "GamingPhone"
+  },
+  {
+    "simCount": 2,
+    "hasFlashlight": true,
+    "brand": "Nokia",
+    "model": "3310",
+    "price": 1999.0,
+    "batteryMah": 1200,
+    "color": "BLUE",
+    "type": "KeypadPhone"
+  },
+  {
+    "ipRating": "IP68",
+    "dropHeightMeters": 2.0,
+    "simCount": 2,
+    "hasFlashlight": true,
+    "brand": "Sigma",
+    "model": "X-treme PQ38",
+    "price": 5499.0,
+    "batteryMah": 8000,
+    "color": "GREEN",
+    "type": "RuggedPhone"
+  }
+]
