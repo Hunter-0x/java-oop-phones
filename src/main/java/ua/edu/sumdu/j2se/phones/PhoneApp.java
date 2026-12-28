@@ -4,17 +4,22 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер для роботи з розширеною ієрархією телефонів (5 класів).
+ * Консольний драйвер із завантаженням даних із файлу на старті та збереженням при виході.
  */
 public class PhoneApp {
 
+    private static final String TXT_FILE = "input.txt";
+    private static final String JSON_FILE = "input.json";
+
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("Практична робота №8 — Ієрархія з 5 класів телефонів");
+        System.out.println("Практична робота №9 — Збереження ієрархії у файлах");
         System.out.println("Виконав: Свистюр Дмитро Сергійович, група ІН-42/2");
         System.out.println("====================================================");
 
-        ArrayList<Phone> phones = new ArrayList<>();
+        ArrayList<Phone> phones = PhoneFileStorage.loadFromFile(TXT_FILE);
+        System.out.println("Завантажено об'єктів з " + TXT_FILE + ": " + phones.size());
+
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
 
@@ -30,11 +35,17 @@ public class PhoneApp {
                     printPhones(phones);
                     break;
                 case "3":
+                    phones = PhoneJsonStorage.loadFromJson(JSON_FILE);
+                    System.out.println("Завантажено об'єктів з " + JSON_FILE + ": " + phones.size());
+                    break;
+                case "4":
+                    PhoneFileStorage.saveToFile(phones, TXT_FILE);
+                    PhoneJsonStorage.saveToJson(phones, JSON_FILE);
+                    System.out.println("Дані збережено у " + TXT_FILE + " та " + JSON_FILE + ". Роботу завершено.");
                     running = false;
-                    System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println("Невідомий пункт меню. Оберіть 1, 2 або 3.");
+                    System.out.println("Невідомий пункт меню. Оберіть 1–4.");
                     break;
             }
         }
@@ -46,7 +57,8 @@ public class PhoneApp {
         System.out.println("\nГоловне меню:");
         System.out.println("1. Створити новий об'єкт");
         System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Завершити роботу програми");
+        System.out.println("3. Перезавантажити колекцію з input.json");
+        System.out.println("4. Зберегти дані (input.txt + input.json) і вийти");
         System.out.print("Ваш вибір: ");
     }
 
@@ -62,7 +74,6 @@ public class PhoneApp {
 
         String typeChoice = scanner.nextLine().trim();
         if (typeChoice.equals("0")) {
-            System.out.println("Повернення до головного меню.");
             return;
         }
 
