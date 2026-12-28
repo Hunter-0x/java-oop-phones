@@ -2,10 +2,11 @@ package ua.edu.sumdu.j2se.phones;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер з абстрактним Phone та сортуванням Comparable (Практична робота №13).
+ * Консольний драйвер із сортуванням через анонімні Comparator (Практична робота №14).
  */
 public class PhoneApp {
 
@@ -14,7 +15,7 @@ public class PhoneApp {
 
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("Практична робота №13 — Abstract Phone + Comparable");
+        System.out.println("Практична робота №14 — Inner classes + Comparator");
         System.out.println("Виконав: Свистюр Дмитро Сергійович, група ІН-42/2");
         System.out.println("====================================================");
 
@@ -40,7 +41,7 @@ public class PhoneApp {
                     printStore(store);
                     break;
                 case "4":
-                    printSortedPhones(store);
+                    handleSortSubmenu(scanner, store);
                     break;
                 case "5":
                     PhoneFileStorage.saveStore(store, TXT_FILE);
@@ -67,18 +68,86 @@ public class PhoneApp {
         System.out.print("Ваш вибір: ");
     }
 
-    private static void printSortedPhones(Store store) {
+    private static void handleSortSubmenu(Scanner scanner, Store store) {
         ArrayList<Phone> sorted = store.getPhones();
         if (sorted.isEmpty()) {
             System.out.println("Список порожній — нічого сортувати.");
             return;
         }
-        Collections.sort(sorted);
-        System.out.println("\nВідсортований список (за брендом, моделлю, ціною):");
+
+        System.out.println("\nОберіть критерій сортування:");
+        System.out.println("1. За ціною (зростання)");
+        System.out.println("2. За ємністю батареї (спадання)");
+        System.out.println("3. За брендом і моделлю (А–Я)");
+        System.out.println("0. Повернутися в головне меню");
+        System.out.print("Ваш вибір: ");
+
+        String choice = scanner.nextLine().trim();
+        Comparator<Phone> comparator;
+
+        switch (choice) {
+            case "1":
+                comparator = getPriceAscComparator();
+                break;
+            case "2":
+                comparator = getBatteryDescComparator();
+                break;
+            case "3":
+                comparator = getBrandModelComparator();
+                break;
+            case "0":
+                return;
+            default:
+                System.out.println("Невідомий критерій сортування.");
+                return;
+        }
+
+        Collections.sort(sorted, comparator);
+        System.out.println("\nВідсортований список:");
         for (int i = 0; i < sorted.size(); i++) {
             Phone item = sorted.get(i);
             System.out.println((i + 1) + ". " + item + " | Кількість: " + store.getQuantityOf(item));
         }
+    }
+
+    /**
+     * Анонімний Comparator для сортування за ціною (зростання).
+     */
+    public static Comparator<Phone> getPriceAscComparator() {
+        return new Comparator<Phone>() {
+            @Override
+            public int compare(Phone o1, Phone o2) {
+                return Double.compare(o1.getPrice(), o2.getPrice());
+            }
+        };
+    }
+
+    /**
+     * Анонімний Comparator для сортування за батареєю (спадання).
+     */
+    public static Comparator<Phone> getBatteryDescComparator() {
+        return new Comparator<Phone>() {
+            @Override
+            public int compare(Phone o1, Phone o2) {
+                return Integer.compare(o2.getBatteryMah(), o1.getBatteryMah());
+            }
+        };
+    }
+
+    /**
+     * Анонімний Comparator для сортування за брендом і моделлю.
+     */
+    public static Comparator<Phone> getBrandModelComparator() {
+        return new Comparator<Phone>() {
+            @Override
+            public int compare(Phone o1, Phone o2) {
+                int brandCmp = o1.getBrand().compareToIgnoreCase(o2.getBrand());
+                if (brandCmp != 0) {
+                    return brandCmp;
+                }
+                return o1.getModel().compareToIgnoreCase(o2.getModel());
+            }
+        };
     }
 
     private static void handleSearchSubmenu(Scanner scanner, Store store) {
