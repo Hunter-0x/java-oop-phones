@@ -26,6 +26,20 @@ public class Phone {
         setBatteryMah(batteryMah);
     }
 
+    /**
+     * Конструктор копіювання.
+     */
+    public Phone(Phone other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
+        }
+        this.brand = other.brand;
+        this.model = other.model;
+        this.price = other.price;
+        this.storageGb = other.storageGb;
+        this.batteryMah = other.batteryMah;
+    }
+
     public String getBrand() {
         return brand;
     }
