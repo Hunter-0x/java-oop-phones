@@ -3,7 +3,7 @@ package ua.edu.sumdu.j2se.phones;
 import java.util.Objects;
 
 /**
- * Модель мобільного телефону.
+ * Модель мобільного телефону з перевіркою вхідних даних.
  */
 public class Phone {
 
@@ -14,37 +14,57 @@ public class Phone {
     private int batteryMah;
 
     /**
-     * Створює телефон із заданими параметрами.
+     * Створює телефон і перевіряє коректність параметрів.
+     *
+     * @throws IllegalArgumentException якщо будь-який параметр некоректний
      */
     public Phone(String brand, String model, double price, int storageGb, int batteryMah) {
-        this.brand = brand;
-        this.model = model;
-        this.price = price;
-        this.storageGb = storageGb;
-        this.batteryMah = batteryMah;
+        setBrand(brand);
+        setModel(model);
+        setPrice(price);
+        setStorageGb(storageGb);
+        setBatteryMah(batteryMah);
     }
 
     public String getBrand() {
         return brand;
     }
 
+    /**
+     * Задає бренд телефону.
+     */
     public void setBrand(String brand) {
-        this.brand = brand;
+        if (brand == null || brand.trim().isEmpty()) {
+            throw new IllegalArgumentException("Бренд не може бути порожнім.");
+        }
+        this.brand = brand.trim();
     }
 
     public String getModel() {
         return model;
     }
 
+    /**
+     * Задає модель телефону.
+     */
     public void setModel(String model) {
-        this.model = model;
+        if (model == null || model.trim().isEmpty()) {
+            throw new IllegalArgumentException("Модель не може бути порожньою.");
+        }
+        this.model = model.trim();
     }
 
     public double getPrice() {
         return price;
     }
 
+    /**
+     * Задає ціну телефону (має бути більше 0).
+     */
     public void setPrice(double price) {
+        if (price <= 0 || Double.isNaN(price) || Double.isInfinite(price)) {
+            throw new IllegalArgumentException("Ціна має бути додатним числом.");
+        }
         this.price = price;
     }
 
@@ -52,7 +72,13 @@ public class Phone {
         return storageGb;
     }
 
+    /**
+     * Задає обсяг пам'яті в ГБ (має бути більше 0).
+     */
     public void setStorageGb(int storageGb) {
+        if (storageGb <= 0) {
+            throw new IllegalArgumentException("Обсяг пам'яті має бути більшим за 0 ГБ.");
+        }
         this.storageGb = storageGb;
     }
 
@@ -60,7 +86,13 @@ public class Phone {
         return batteryMah;
     }
 
+    /**
+     * Задає ємність акумулятора в мА·год (не менше 500).
+     */
     public void setBatteryMah(int batteryMah) {
+        if (batteryMah < 500) {
+            throw new IllegalArgumentException("Ємність батареї має бути не менше 500 мА·год.");
+        }
         this.batteryMah = batteryMah;
     }
 
