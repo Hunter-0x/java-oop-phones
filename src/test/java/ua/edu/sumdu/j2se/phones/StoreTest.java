@@ -51,11 +51,11 @@ class StoreTest {
 
         store.addNewPhone(original, 3);
         assertTrue(store.update(original, updated));
-        assertFalse(store.update(missing, updated));
+        assertThrows(ObjectNotFoundException.class, () -> store.update(missing, updated));
         assertEquals(3, store.getQuantityOf(updated));
 
         assertTrue(store.delete(updated));
-        assertFalse(store.delete(updated));
+        assertThrows(ObjectNotFoundException.class, () -> store.delete(updated));
         assertEquals(0, store.getUniqueCount());
     }
 }

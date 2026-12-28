@@ -127,7 +127,7 @@ public class PhoneApp {
             }
             boolean ok = store.update(existing, updated);
             System.out.println(ok ? "Об'єкт успішно оновлено: " + updated : "Не вдалося оновити об'єкт.");
-        } catch (IllegalArgumentException ex) {
+        } catch (InvalidFieldValueException | ObjectNotFoundException ex) {
             System.out.println("Помилка модифікації: " + ex.getMessage());
         }
     }
@@ -153,8 +153,12 @@ public class PhoneApp {
             System.out.println("Видалення скасовано.");
             return;
         }
-        boolean deleted = store.delete(target);
-        System.out.println(deleted ? "Об'єкт видалено з магазину." : "Об'єкт не знайдено.");
+        try {
+            store.delete(target);
+            System.out.println("Об'єкт видалено з магазину.");
+        } catch (InvalidFieldValueException | ObjectNotFoundException ex) {
+            System.out.println("Помилка видалення: " + ex.getMessage());
+        }
     }
 
     private static Phone clonePhone(Phone phone) {

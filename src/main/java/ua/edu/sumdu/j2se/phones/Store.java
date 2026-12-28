@@ -59,10 +59,10 @@ public class Store {
      */
     public void addNewPhone(Phone ph, int quantity) {
         if (ph == null) {
-            throw new IllegalArgumentException("Об'єкт Phone не може бути null.");
+            throw new InvalidFieldValueException("Об'єкт Phone не може бути null.");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Кількість має бути більшою за 0.");
+            throw new InvalidFieldValueException("Кількість має бути більшою за 0.");
         }
 
         int existingIndex = phones.indexOf(ph);
@@ -146,14 +146,15 @@ public class Store {
 
     /**
      * Замінює існуючий об'єкт у колекції на оновлений (зберігаючи кількість).
+     * Кидає ObjectNotFoundException, якщо об'єкт відсутній у магазині.
      */
     public boolean update(Phone existingObject, Phone newObject) {
         if (existingObject == null || newObject == null) {
-            return false;
+            throw new InvalidFieldValueException("Об'єкти для оновлення не можуть бути null.");
         }
         int index = phones.indexOf(existingObject);
         if (index < 0) {
-            return false;
+            throw new ObjectNotFoundException("Об'єкт для оновлення не знайдено у магазині: " + existingObject.toShortString());
         }
         phones.set(index, newObject);
         return true;
@@ -161,14 +162,15 @@ public class Store {
 
     /**
      * Видаляє об'єкт та його кількість із колекції магазину.
+     * Кидає ObjectNotFoundException, якщо об'єкт відсутній у магазині.
      */
     public boolean delete(Phone existingObject) {
         if (existingObject == null) {
-            return false;
+            throw new InvalidFieldValueException("Об'єкт для видалення не може бути null.");
         }
         int index = phones.indexOf(existingObject);
         if (index < 0) {
-            return false;
+            throw new ObjectNotFoundException("Об'єкт для видалення не знайдено у магазині: " + existingObject.toShortString());
         }
         phones.remove(index);
         quantities.remove(index);
