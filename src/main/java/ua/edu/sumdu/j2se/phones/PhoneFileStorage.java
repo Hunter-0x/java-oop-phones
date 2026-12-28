@@ -57,6 +57,78 @@ public class PhoneFileStorage {
     }
 
     /**
+     * Завантажує телефони та їх кількість із файлу у магазин Store.
+     */
+    public static void loadIntoStore(Store store, String fileName) {
+        File file = new File(fileName);
+        if (!file.exists()) {
+            return;
+        }
+        int lineNumber = 0;
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                String trimmed = line.trim();
+                if (!trimmed.isEmpty() && trimmed.charAt(0) == '\uFEFF') {
+                    trimmed = trimmed.substring(1);
+                }
+                if (trimmed.isEmpty() || trimmed.startsWith("#")) {
+                    continue;
+                }
+                try {
+                    String[] parts = trimmed.split(SEP);
+                    int qty = 1;
+                    int expectedBase = expectedFieldCount(parts[0].trim().toUpperCase());
+                    if (expectedBase > 0 && parts.length > expectedBase) {
+                        qty = Integer.parseInt(parts[expectedBase].trim());
+                    }
+                    Phone phone = parseLine(trimmed);
+                    store.addNewPhone(phone, qty);
+                } catch (IllegalArgumentException ex) {
+                    System.out.println("Помилка у рядку " + lineNumber + " (" + fileName + "): " + ex.getMessage());
+                }
+            }
+        } catch (IOException ex) {
+            System.out.println("Помилка читання файлу " + fileName + ": " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Зберігає вміст магазину Store (телефони + кількість) у текстовий файл.
+     */
+    public static void saveStore(Store store, String fileName) {
+        ArrayList<Phone> list = store.getPhones();
+        try (BufferedWriter writer = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(fileName), StandardCharsets.UTF_8))) {
+            for (int i = 0; i < list.size(); i++) {
+                writer.write(formatLine(list.get(i)) + SEP + store.getQuantityAt(i));
+                writer.newLine();
+            }
+        } catch (IOException ex) {
+            System.out.println("Помилка запису у файл " + fileName + ": " + ex.getMessage());
+        }
+    }
+
+    private static int expectedFieldCount(String type) {
+        switch (type) {
+            case "PHONE":
+                return 6;
+            case "SMART":
+                return 9;
+            case "GAMING":
+                return 11;
+            case "KEYPAD":
+                return 8;
+            case "RUGGED":
+                return 10;
+            default:
+                return -1;
+        }
+    }
+
+    /**
      * Зберігає список телефонів у текстовий файл.
      */
     public static void saveToFile(ArrayList<Phone> phones, String fileName) {
