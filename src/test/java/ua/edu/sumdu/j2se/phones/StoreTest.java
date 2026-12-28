@@ -21,9 +21,9 @@ class StoreTest {
     @Test
     void shouldSearchInsideStore() {
         Store store = new Store("TechStore", "Суми");
-        store.addNewPhone(new Phone("Nokia", "Classic", 1500.0, 1200, PhoneColor.BLACK), 4);
         store.addNewPhone(new SmartPhone("Samsung", "Galaxy S24", 34999.0, 4000, PhoneColor.TITANIUM, "Android", 256, 50), 2);
         store.addNewPhone(new KeypadPhone("Nokia", "3310", 1999.0, 1200, PhoneColor.BLUE, 2, true), 5);
+        store.addNewPhone(new RuggedPhone("Nokia", "XR21", 12999.0, 4800, PhoneColor.GREEN, 2, true, "IP68", 1.8), 1);
 
         assertEquals(2, store.searchByBrand("Nokia").size());
         assertEquals(1, store.searchByPriceRange(30000.0, 40000.0).size());
