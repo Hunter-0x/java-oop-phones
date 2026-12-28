@@ -75,7 +75,7 @@ public abstract class Phone implements Comparable<Phone>, Identifiable {
 
     public void setBrand(String brand) {
         if (brand == null || brand.trim().isEmpty()) {
-            throw new IllegalArgumentException("Бренд не може бути порожнім.");
+            throw new InvalidFieldValueException("Бренд не може бути порожнім.");
         }
         this.brand = brand.trim();
     }
@@ -86,7 +86,7 @@ public abstract class Phone implements Comparable<Phone>, Identifiable {
 
     public void setModel(String model) {
         if (model == null || model.trim().isEmpty()) {
-            throw new IllegalArgumentException("Модель не може бути порожньою.");
+            throw new InvalidFieldValueException("Модель не може бути порожньою.");
         }
         this.model = model.trim();
     }
@@ -97,7 +97,7 @@ public abstract class Phone implements Comparable<Phone>, Identifiable {
 
     public void setPrice(double price) {
         if (price <= 0 || Double.isNaN(price) || Double.isInfinite(price)) {
-            throw new IllegalArgumentException("Ціна має бути додатним числом.");
+            throw new InvalidFieldValueException("Ціна має бути додатним числом.");
         }
         this.price = price;
     }
@@ -108,7 +108,7 @@ public abstract class Phone implements Comparable<Phone>, Identifiable {
 
     public void setBatteryMah(int batteryMah) {
         if (batteryMah < 500) {
-            throw new IllegalArgumentException("Ємність батареї має бути не менше 500 мА·год.");
+            throw new InvalidFieldValueException("Ємність батареї має бути не менше 500 мА·год.");
         }
         this.batteryMah = batteryMah;
     }
@@ -119,7 +119,7 @@ public abstract class Phone implements Comparable<Phone>, Identifiable {
 
     public void setColor(PhoneColor color) {
         if (color == null) {
-            throw new IllegalArgumentException("Колір не може бути null.");
+            throw new InvalidFieldValueException("Колір не може бути null.");
         }
         this.color = color;
     }
