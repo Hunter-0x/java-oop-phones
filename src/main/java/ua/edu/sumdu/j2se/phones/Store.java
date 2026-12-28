@@ -143,4 +143,35 @@ public class Store {
         }
         return null;
     }
+
+    /**
+     * Замінює існуючий об'єкт у колекції на оновлений (зберігаючи кількість).
+     */
+    public boolean update(Phone existingObject, Phone newObject) {
+        if (existingObject == null || newObject == null) {
+            return false;
+        }
+        int index = phones.indexOf(existingObject);
+        if (index < 0) {
+            return false;
+        }
+        phones.set(index, newObject);
+        return true;
+    }
+
+    /**
+     * Видаляє об'єкт та його кількість із колекції магазину.
+     */
+    public boolean delete(Phone existingObject) {
+        if (existingObject == null) {
+            return false;
+        }
+        int index = phones.indexOf(existingObject);
+        if (index < 0) {
+            return false;
+        }
+        phones.remove(index);
+        quantities.remove(index);
+        return true;
+    }
 }

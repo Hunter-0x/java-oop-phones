@@ -6,7 +6,7 @@ import java.util.Comparator;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер із сортуванням через лямбда-вирази Comparator (Лабораторна робота №15).
+ * Консольний драйвер з модифікацією та видаленням елементів у Store (Лабораторна робота №17).
  */
 public class PhoneApp {
 
@@ -15,7 +15,7 @@ public class PhoneApp {
 
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("Лабораторна робота №15 — Lambda Comparator");
+        System.out.println("Лабораторна робота №17 — Модифікація та видалення");
         System.out.println("Виконав: Свистюр Дмитро Сергійович, група ІН-42/2");
         System.out.println("====================================================");
 
@@ -38,19 +38,25 @@ public class PhoneApp {
                     handleCreateSubmenu(scanner, store);
                     break;
                 case "3":
-                    printStore(store);
+                    handleUpdatePhone(scanner, store);
                     break;
                 case "4":
-                    handleSortSubmenu(scanner, store);
+                    handleDeletePhone(scanner, store);
                     break;
                 case "5":
+                    printStore(store);
+                    break;
+                case "6":
+                    handleSortSubmenu(scanner, store);
+                    break;
+                case "7":
                     PhoneFileStorage.saveStore(store, TXT_FILE);
                     PhoneJsonStorage.saveToJson(store.getPhones(), JSON_FILE);
                     System.out.println("Дані магазину збережено. Роботу завершено.");
                     running = false;
                     break;
                 default:
-                    System.out.println("Невідомий пункт меню. Оберіть 1–5.");
+                    System.out.println("Невідомий пункт меню. Оберіть 1–7.");
                     break;
             }
         }
@@ -62,10 +68,116 @@ public class PhoneApp {
         System.out.println("\nГоловне меню:");
         System.out.println("1. Пошук об'єкта");
         System.out.println("2. Додати телефон у магазин");
-        System.out.println("3. Вивести всі товари магазину");
-        System.out.println("4. Вивести відсортовану інформацію про всі телефони");
-        System.out.println("5. Зберегти дані і вийти");
+        System.out.println("3. Модифікувати телефон");
+        System.out.println("4. Видалити телефон");
+        System.out.println("5. Вивести всі товари магазину");
+        System.out.println("6. Вивести відсортовану інформацію про всі телефони");
+        System.out.println("7. Зберегти дані і вийти");
         System.out.print("Ваш вибір: ");
+    }
+
+    private static void handleUpdatePhone(Scanner scanner, Store store) {
+        ArrayList<Phone> list = store.getPhones();
+        if (list.isEmpty()) {
+            System.out.println("Магазин порожній — немає об'єктів для модифікації.");
+            return;
+        }
+        printStore(store);
+        int idx = readInt(scanner, "Введіть номер телефону для редагування (0 — скасувати): ") - 1;
+        if (idx == -1) {
+            return;
+        }
+        if (idx < 0 || idx >= list.size()) {
+            System.out.println("Об'єкт із таким номером не знайдено.");
+            return;
+        }
+
+        Phone existing = list.get(idx);
+        Phone updated = clonePhone(existing);
+
+        System.out.println("Оберіть атрибут для зміни:");
+        System.out.println("1. Бренд");
+        System.out.println("2. Модель");
+        System.out.println("3. Ціна");
+        System.out.println("4. Батарея");
+        System.out.println("5. Колір");
+        System.out.print("Ваш вибір: ");
+        String attr = scanner.nextLine().trim();
+
+        try {
+            switch (attr) {
+                case "1":
+                    updated.setBrand(readLine(scanner, "Новий бренд: "));
+                    break;
+                case "2":
+                    updated.setModel(readLine(scanner, "Нова модель: "));
+                    break;
+                case "3":
+                    updated.setPrice(readDouble(scanner, "Нова ціна (грн): "));
+                    break;
+                case "4":
+                    updated.setBatteryMah(readInt(scanner, "Нова батарея (мА·год): "));
+                    break;
+                case "5":
+                    updated.setColor(readColor(scanner));
+                    break;
+                default:
+                    System.out.println("Невідомий атрибут.");
+                    return;
+            }
+            boolean ok = store.update(existing, updated);
+            System.out.println(ok ? "Об'єкт успішно оновлено: " + updated : "Не вдалося оновити об'єкт.");
+        } catch (IllegalArgumentException ex) {
+            System.out.println("Помилка модифікації: " + ex.getMessage());
+        }
+    }
+
+    private static void handleDeletePhone(Scanner scanner, Store store) {
+        ArrayList<Phone> list = store.getPhones();
+        if (list.isEmpty()) {
+            System.out.println("Магазин порожній — немає об'єктів для видалення.");
+            return;
+        }
+        printStore(store);
+        int idx = readInt(scanner, "Введіть номер телефону для видалення (0 — скасувати): ") - 1;
+        if (idx == -1) {
+            return;
+        }
+        if (idx < 0 || idx >= list.size()) {
+            System.out.println("Об'єкт із таким номером не знайдено.");
+            return;
+        }
+
+        Phone target = list.get(idx);
+        if (!readBoolean(scanner, "Видалити " + target.toShortString() + "? (y/n): ")) {
+            System.out.println("Видалення скасовано.");
+            return;
+        }
+        boolean deleted = store.delete(target);
+        System.out.println(deleted ? "Об'єкт видалено з магазину." : "Об'єкт не знайдено.");
+    }
+
+    private static Phone clonePhone(Phone phone) {
+        if (phone instanceof GamingPhone) {
+            GamingPhone g = (GamingPhone) phone;
+            return new GamingPhone(g.getBrand(), g.getModel(), g.getPrice(), g.getBatteryMah(),
+                    g.getColor(), g.getOsName(), g.getStorageGb(), g.getCameraMp(),
+                    g.getRefreshRateHz(), g.isHasActiveCooling());
+        }
+        if (phone instanceof SmartPhone) {
+            SmartPhone s = (SmartPhone) phone;
+            return new SmartPhone(s.getBrand(), s.getModel(), s.getPrice(), s.getBatteryMah(),
+                    s.getColor(), s.getOsName(), s.getStorageGb(), s.getCameraMp());
+        }
+        if (phone instanceof RuggedPhone) {
+            RuggedPhone r = (RuggedPhone) phone;
+            return new RuggedPhone(r.getBrand(), r.getModel(), r.getPrice(), r.getBatteryMah(),
+                    r.getColor(), r.getSimCount(), r.isHasFlashlight(),
+                    r.getIpRating(), r.getDropHeightMeters());
+        }
+        KeypadPhone k = (KeypadPhone) phone;
+        return new KeypadPhone(k.getBrand(), k.getModel(), k.getPrice(), k.getBatteryMah(),
+                k.getColor(), k.getSimCount(), k.isHasFlashlight());
     }
 
     private static void handleSortSubmenu(Scanner scanner, Store store) {
@@ -103,30 +215,20 @@ public class PhoneApp {
         }
 
         Collections.sort(sorted, comparator);
-        System.out.println("\nВідсортований список:");
         for (int i = 0; i < sorted.size(); i++) {
             Phone item = sorted.get(i);
             System.out.println((i + 1) + ". " + item + " | Кількість: " + store.getQuantityOf(item));
         }
     }
 
-    /**
-     * Лямбда-компаратор для сортування за ціною (зростання).
-     */
     public static Comparator<Phone> getPriceAscComparator() {
         return (o1, o2) -> Double.compare(o1.getPrice(), o2.getPrice());
     }
 
-    /**
-     * Лямбда-компаратор для сортування за батареєю (спадання).
-     */
     public static Comparator<Phone> getBatteryDescComparator() {
         return (o1, o2) -> Integer.compare(o2.getBatteryMah(), o1.getBatteryMah());
     }
 
-    /**
-     * Лямбда-компаратор для сортування за брендом і моделлю.
-     */
     public static Comparator<Phone> getBrandModelComparator() {
         return (o1, o2) -> {
             int brandCmp = o1.getBrand().compareToIgnoreCase(o2.getBrand());
@@ -164,11 +266,7 @@ public class PhoneApp {
                 String uuidStr = readLine(scanner, "Введіть UUID: ");
                 try {
                     Phone found = store.findByUuid(uuidStr);
-                    if (found == null) {
-                        System.out.println("Об'єкт із таким UUID не знайдено.");
-                    } else {
-                        System.out.println("Знайдено: " + found);
-                    }
+                    System.out.println(found == null ? "Об'єкт із таким UUID не знайдено." : "Знайдено: " + found);
                 } catch (IllegalArgumentException ex) {
                     System.out.println("Помилка: некоректний формат UUID.");
                 }
@@ -233,32 +331,20 @@ public class PhoneApp {
         PhoneColor color = readColor(scanner);
 
         switch (typeChoice) {
-            case "1": {
-                String os = readLine(scanner, "ОС: ");
-                int storage = readInt(scanner, "Пам'ять (ГБ): ");
-                int camera = readInt(scanner, "Камера (МП): ");
-                return new SmartPhone(brand, model, price, battery, color, os, storage, camera);
-            }
-            case "2": {
-                String os = readLine(scanner, "ОС: ");
-                int storage = readInt(scanner, "Пам'ять (ГБ): ");
-                int camera = readInt(scanner, "Камера (МП): ");
-                int hz = readInt(scanner, "Частота екрана (60-240 Гц): ");
-                boolean cooling = readBoolean(scanner, "Активне охолодження? (y/n): ");
-                return new GamingPhone(brand, model, price, battery, color, os, storage, camera, hz, cooling);
-            }
-            case "3": {
-                int sim = readInt(scanner, "Кількість SIM (1-4): ");
-                boolean flashlight = readBoolean(scanner, "Є ліхтарик? (y/n): ");
-                return new KeypadPhone(brand, model, price, battery, color, sim, flashlight);
-            }
-            case "4": {
-                int sim = readInt(scanner, "Кількість SIM (1-4): ");
-                boolean flashlight = readBoolean(scanner, "Є ліхтарик? (y/n): ");
-                String ip = readLine(scanner, "Ступінь захисту (напр. IP68): ");
-                double drop = readDouble(scanner, "Висота падіння (м): ");
-                return new RuggedPhone(brand, model, price, battery, color, sim, flashlight, ip, drop);
-            }
+            case "1":
+                return new SmartPhone(brand, model, price, battery, color,
+                        readLine(scanner, "ОС: "), readInt(scanner, "Пам'ять (ГБ): "), readInt(scanner, "Камера (МП): "));
+            case "2":
+                return new GamingPhone(brand, model, price, battery, color,
+                        readLine(scanner, "ОС: "), readInt(scanner, "Пам'ять (ГБ): "), readInt(scanner, "Камера (МП): "),
+                        readInt(scanner, "Частота екрана (60-240 Гц): "), readBoolean(scanner, "Активне охолодження? (y/n): "));
+            case "3":
+                return new KeypadPhone(brand, model, price, battery, color,
+                        readInt(scanner, "Кількість SIM (1-4): "), readBoolean(scanner, "Є ліхтарик? (y/n): "));
+            case "4":
+                return new RuggedPhone(brand, model, price, battery, color,
+                        readInt(scanner, "Кількість SIM (1-4): "), readBoolean(scanner, "Є ліхтарик? (y/n): "),
+                        readLine(scanner, "Ступінь захисту (напр. IP68): "), readDouble(scanner, "Висота падіння (м): "));
             default:
                 return null;
         }
