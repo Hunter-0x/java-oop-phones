@@ -1,13 +1,5 @@
 [
   {
-    "brand": "Nokia",
-    "model": "Classic",
-    "price": 1500.0,
-    "batteryMah": 1200,
-    "color": "BLACK",
-    "type": "Phone"
-  },
-  {
     "osName": "Android",
     "storageGb": 256,
     "cameraMp": 50,

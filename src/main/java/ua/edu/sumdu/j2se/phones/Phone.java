@@ -3,9 +3,9 @@ package ua.edu.sumdu.j2se.phones;
 import java.util.Objects;
 
 /**
- * Базовий клас для телефонів.
+ * Абстрактний базовий клас для всіх телефонів із природним сортуванням Comparable.
  */
-public class Phone {
+public abstract class Phone implements Comparable<Phone> {
 
     private String brand;
     private String model;
@@ -13,9 +13,6 @@ public class Phone {
     private int batteryMah;
     private PhoneColor color;
 
-    /**
-     * Створює базовий телефон із перевіркою параметрів.
-     */
     public Phone(String brand, String model, double price, int batteryMah, PhoneColor color) {
         setBrand(brand);
         setModel(model);
@@ -24,9 +21,6 @@ public class Phone {
         setColor(color);
     }
 
-    /**
-     * Конструктор копіювання.
-     */
     public Phone(Phone other) {
         if (other == null) {
             throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
@@ -39,10 +33,24 @@ public class Phone {
     }
 
     /**
-     * Повертає тип пристрою (перевизначається у нащадках).
+     * Повертає тип пристрою (реалізується у кожному конкретному підкласі).
      */
-    public String getDeviceType() {
-        return "Звичайний телефон";
+    public abstract String getDeviceType();
+
+    @Override
+    public int compareTo(Phone other) {
+        if (other == null) {
+            return 1;
+        }
+        int brandCmp = this.brand.compareToIgnoreCase(other.brand);
+        if (brandCmp != 0) {
+            return brandCmp;
+        }
+        int modelCmp = this.model.compareToIgnoreCase(other.model);
+        if (modelCmp != 0) {
+            return modelCmp;
+        }
+        return Double.compare(this.price, other.price);
     }
 
     public String getBrand() {

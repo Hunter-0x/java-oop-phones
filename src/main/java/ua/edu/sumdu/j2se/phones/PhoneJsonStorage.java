@@ -107,8 +107,6 @@ public class PhoneJsonStorage {
                         obj.get("hasFlashlight").getAsBoolean(),
                         obj.get("ipRating").getAsString(),
                         obj.get("dropHeightMeters").getAsDouble());
-            case "Phone":
-                return new Phone(brand, model, price, battery, color);
             default:
                 throw new IllegalArgumentException("Невідомий тип JSON: " + type);
         }

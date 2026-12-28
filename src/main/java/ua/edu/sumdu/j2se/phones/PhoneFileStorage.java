@@ -187,8 +187,6 @@ public class PhoneFileStorage {
         PhoneColor color = PhoneColor.valueOf(parts[5].trim().toUpperCase());
 
         switch (type) {
-            case "PHONE":
-                return new Phone(brand, model, price, battery, color);
             case "SMART":
                 if (parts.length < 9) {
                     throw new IllegalArgumentException("для SMART потрібно 9 полів.");
