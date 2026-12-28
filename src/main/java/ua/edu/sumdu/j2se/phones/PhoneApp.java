@@ -6,7 +6,7 @@ import java.util.Comparator;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер із сортуванням через анонімні Comparator (Практична робота №14).
+ * Консольний драйвер із сортуванням через лямбда-вирази Comparator (Лабораторна робота №15).
  */
 public class PhoneApp {
 
@@ -15,7 +15,7 @@ public class PhoneApp {
 
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("Практична робота №14 — Inner classes + Comparator");
+        System.out.println("Лабораторна робота №15 — Lambda Comparator");
         System.out.println("Виконав: Свистюр Дмитро Сергійович, група ІН-42/2");
         System.out.println("====================================================");
 
@@ -111,42 +111,29 @@ public class PhoneApp {
     }
 
     /**
-     * Анонімний Comparator для сортування за ціною (зростання).
+     * Лямбда-компаратор для сортування за ціною (зростання).
      */
     public static Comparator<Phone> getPriceAscComparator() {
-        return new Comparator<Phone>() {
-            @Override
-            public int compare(Phone o1, Phone o2) {
-                return Double.compare(o1.getPrice(), o2.getPrice());
-            }
-        };
+        return (o1, o2) -> Double.compare(o1.getPrice(), o2.getPrice());
     }
 
     /**
-     * Анонімний Comparator для сортування за батареєю (спадання).
+     * Лямбда-компаратор для сортування за батареєю (спадання).
      */
     public static Comparator<Phone> getBatteryDescComparator() {
-        return new Comparator<Phone>() {
-            @Override
-            public int compare(Phone o1, Phone o2) {
-                return Integer.compare(o2.getBatteryMah(), o1.getBatteryMah());
-            }
-        };
+        return (o1, o2) -> Integer.compare(o2.getBatteryMah(), o1.getBatteryMah());
     }
 
     /**
-     * Анонімний Comparator для сортування за брендом і моделлю.
+     * Лямбда-компаратор для сортування за брендом і моделлю.
      */
     public static Comparator<Phone> getBrandModelComparator() {
-        return new Comparator<Phone>() {
-            @Override
-            public int compare(Phone o1, Phone o2) {
-                int brandCmp = o1.getBrand().compareToIgnoreCase(o2.getBrand());
-                if (brandCmp != 0) {
-                    return brandCmp;
-                }
-                return o1.getModel().compareToIgnoreCase(o2.getModel());
+        return (o1, o2) -> {
+            int brandCmp = o1.getBrand().compareToIgnoreCase(o2.getBrand());
+            if (brandCmp != 0) {
+                return brandCmp;
             }
+            return o1.getModel().compareToIgnoreCase(o2.getModel());
         };
     }
 
