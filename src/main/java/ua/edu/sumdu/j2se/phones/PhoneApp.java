@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер для демонстрації успадкування та поліморфізму.
+ * Консольний драйвер для роботи з розширеною ієрархією телефонів (5 класів).
  */
 public class PhoneApp {
 
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("Практична робота №7 — Успадкування та поліморфізм");
+        System.out.println("Практична робота №8 — Ієрархія з 5 класів телефонів");
         System.out.println("Виконав: Свистюр Дмитро Сергійович, група ІН-42/2");
         System.out.println("====================================================");
 
@@ -19,28 +19,22 @@ public class PhoneApp {
         boolean running = true;
 
         while (running) {
-            printMenu();
+            printMainMenu();
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
                 case "1":
-                    createBasePhone(scanner, phones);
+                    handleCreateSubmenu(scanner, phones);
                     break;
                 case "2":
-                    createSmartPhone(scanner, phones);
-                    break;
-                case "3":
-                    createKeypadPhone(scanner, phones);
-                    break;
-                case "4":
                     printPhones(phones);
                     break;
-                case "5":
+                case "3":
                     running = false;
-                    System.out.println("Роботу завершено.");
+                    System.out.println("Роботу програми завершено.");
                     break;
                 default:
-                    System.out.println("Оберіть пункт від 1 до 5.");
+                    System.out.println("Невідомий пункт меню. Оберіть 1, 2 або 3.");
                     break;
             }
         }
@@ -48,66 +42,85 @@ public class PhoneApp {
         scanner.close();
     }
 
-    private static void printMenu() {
-        System.out.println("\nМеню:");
-        System.out.println("1. Додати звичайний телефон (Phone)");
-        System.out.println("2. Додати смартфон (SmartPhone)");
-        System.out.println("3. Додати кнопковий телефон (KeypadPhone)");
-        System.out.println("4. Вивести всі пристрої (поліморфізм)");
-        System.out.println("5. Завершити роботу");
+    private static void printMainMenu() {
+        System.out.println("\nГоловне меню:");
+        System.out.println("1. Створити новий об'єкт");
+        System.out.println("2. Вивести інформацію про всі об'єкти");
+        System.out.println("3. Завершити роботу програми");
         System.out.print("Ваш вибір: ");
     }
 
-    private static void createBasePhone(Scanner scanner, ArrayList<Phone> phones) {
-        try {
-            String brand = readLine(scanner, "Бренд: ");
-            String model = readLine(scanner, "Модель: ");
-            double price = readDouble(scanner, "Ціна (грн): ");
-            int battery = readInt(scanner, "Батарея (мА·год): ");
-            PhoneColor color = readColor(scanner);
+    private static void handleCreateSubmenu(Scanner scanner, ArrayList<Phone> phones) {
+        System.out.println("\nОберіть тип об'єкта:");
+        System.out.println("1. Звичайний телефон (Phone)");
+        System.out.println("2. Смартфон (SmartPhone)");
+        System.out.println("3. Ігровий смартфон (GamingPhone)");
+        System.out.println("4. Кнопковий телефон (KeypadPhone)");
+        System.out.println("5. Захищений телефон (RuggedPhone)");
+        System.out.println("0. Повернутися до головного меню");
+        System.out.print("Ваш вибір: ");
 
-            Phone phone = new Phone(brand, model, price, battery, color);
-            phones.add(phone);
-            System.out.println("Додано: " + phone);
+        String typeChoice = scanner.nextLine().trim();
+        if (typeChoice.equals("0")) {
+            System.out.println("Повернення до головного меню.");
+            return;
+        }
+
+        try {
+            Phone created = createByType(typeChoice, scanner);
+            if (created != null) {
+                phones.add(created);
+                System.out.println("Додано: " + created);
+            }
         } catch (IllegalArgumentException ex) {
-            System.out.println("Помилка: " + ex.getMessage());
+            System.out.println("Помилка створення об'єкта: " + ex.getMessage());
         }
     }
 
-    private static void createSmartPhone(Scanner scanner, ArrayList<Phone> phones) {
-        try {
-            String brand = readLine(scanner, "Бренд: ");
-            String model = readLine(scanner, "Модель: ");
-            double price = readDouble(scanner, "Ціна (грн): ");
-            int battery = readInt(scanner, "Батарея (мА·год): ");
-            PhoneColor color = readColor(scanner);
-            String osName = readLine(scanner, "ОС (Android/iOS): ");
-            int storageGb = readInt(scanner, "Пам'ять (ГБ): ");
-            int cameraMp = readInt(scanner, "Камера (МП): ");
-
-            Phone phone = new SmartPhone(brand, model, price, battery, color, osName, storageGb, cameraMp);
-            phones.add(phone);
-            System.out.println("Додано: " + phone);
-        } catch (IllegalArgumentException ex) {
-            System.out.println("Помилка: " + ex.getMessage());
+    private static Phone createByType(String typeChoice, Scanner scanner) {
+        if (!typeChoice.equals("1") && !typeChoice.equals("2") && !typeChoice.equals("3")
+                && !typeChoice.equals("4") && !typeChoice.equals("5")) {
+            System.out.println("Невідомий тип пристрою.");
+            return null;
         }
-    }
 
-    private static void createKeypadPhone(Scanner scanner, ArrayList<Phone> phones) {
-        try {
-            String brand = readLine(scanner, "Бренд: ");
-            String model = readLine(scanner, "Модель: ");
-            double price = readDouble(scanner, "Ціна (грн): ");
-            int battery = readInt(scanner, "Батарея (мА·год): ");
-            PhoneColor color = readColor(scanner);
-            int simCount = readInt(scanner, "Кількість SIM (1-4): ");
-            boolean flashlight = readBoolean(scanner, "Є ліхтарик? (y/n): ");
+        String brand = readLine(scanner, "Бренд: ");
+        String model = readLine(scanner, "Модель: ");
+        double price = readDouble(scanner, "Ціна (грн): ");
+        int battery = readInt(scanner, "Батарея (мА·год): ");
+        PhoneColor color = readColor(scanner);
 
-            Phone phone = new KeypadPhone(brand, model, price, battery, color, simCount, flashlight);
-            phones.add(phone);
-            System.out.println("Додано: " + phone);
-        } catch (IllegalArgumentException ex) {
-            System.out.println("Помилка: " + ex.getMessage());
+        switch (typeChoice) {
+            case "1":
+                return new Phone(brand, model, price, battery, color);
+            case "2": {
+                String os = readLine(scanner, "ОС: ");
+                int storage = readInt(scanner, "Пам'ять (ГБ): ");
+                int camera = readInt(scanner, "Камера (МП): ");
+                return new SmartPhone(brand, model, price, battery, color, os, storage, camera);
+            }
+            case "3": {
+                String os = readLine(scanner, "ОС: ");
+                int storage = readInt(scanner, "Пам'ять (ГБ): ");
+                int camera = readInt(scanner, "Камера (МП): ");
+                int hz = readInt(scanner, "Частота екрана (60-240 Гц): ");
+                boolean cooling = readBoolean(scanner, "Активне охолодження? (y/n): ");
+                return new GamingPhone(brand, model, price, battery, color, os, storage, camera, hz, cooling);
+            }
+            case "4": {
+                int sim = readInt(scanner, "Кількість SIM (1-4): ");
+                boolean flashlight = readBoolean(scanner, "Є ліхтарик? (y/n): ");
+                return new KeypadPhone(brand, model, price, battery, color, sim, flashlight);
+            }
+            case "5": {
+                int sim = readInt(scanner, "Кількість SIM (1-4): ");
+                boolean flashlight = readBoolean(scanner, "Є ліхтарик? (y/n): ");
+                String ip = readLine(scanner, "Ступінь захисту (напр. IP68): ");
+                double drop = readDouble(scanner, "Висота падіння (м): ");
+                return new RuggedPhone(brand, model, price, battery, color, sim, flashlight, ip, drop);
+            }
+            default:
+                return null;
         }
     }
 
@@ -116,10 +129,10 @@ public class PhoneApp {
             System.out.println("Колекція порожня.");
             return;
         }
-        System.out.println("\nУсі пристрої в колекції (" + phones.size() + " шт.):");
+        System.out.println("\nУсі пристрої (" + phones.size() + " шт.):");
         for (int i = 0; i < phones.size(); i++) {
             Phone item = phones.get(i);
-            System.out.println((i + 1) + ". [" + item.getDeviceType() + "] " + item.toString());
+            System.out.println((i + 1) + ". " + item.toString());
         }
     }
 
