@@ -3,31 +3,25 @@ package ua.edu.sumdu.j2se.phones;
 import java.util.Objects;
 
 /**
- * Модель мобільного телефону з агрегацією виробника, кольором enum та лічильником екземплярів.
+ * Базовий клас для телефонів.
  */
 public class Phone {
 
-    private static int createdCount = 0;
-
-    private Manufacturer manufacturer;
+    private String brand;
     private String model;
     private double price;
-    private int storageGb;
     private int batteryMah;
     private PhoneColor color;
 
     /**
-     * Створює телефон і перевіряє коректність параметрів.
+     * Створює базовий телефон із перевіркою параметрів.
      */
-    public Phone(Manufacturer manufacturer, String model, double price,
-                 int storageGb, int batteryMah, PhoneColor color) {
-        setManufacturer(manufacturer);
+    public Phone(String brand, String model, double price, int batteryMah, PhoneColor color) {
+        setBrand(brand);
         setModel(model);
         setPrice(price);
-        setStorageGb(storageGb);
         setBatteryMah(batteryMah);
         setColor(color);
-        createdCount++;
     }
 
     /**
@@ -37,31 +31,29 @@ public class Phone {
         if (other == null) {
             throw new IllegalArgumentException("Об'єкт для копіювання не може бути null.");
         }
-        this.manufacturer = new Manufacturer(other.manufacturer);
+        this.brand = other.brand;
         this.model = other.model;
         this.price = other.price;
-        this.storageGb = other.storageGb;
         this.batteryMah = other.batteryMah;
         this.color = other.color;
-        createdCount++;
     }
 
     /**
-     * Повертає кількість створених об'єктів Phone.
+     * Повертає тип пристрою (перевизначається у нащадках).
      */
-    public static int getCreatedCount() {
-        return createdCount;
+    public String getDeviceType() {
+        return "Звичайний телефон";
     }
 
-    public Manufacturer getManufacturer() {
-        return new Manufacturer(manufacturer);
+    public String getBrand() {
+        return brand;
     }
 
-    public void setManufacturer(Manufacturer manufacturer) {
-        if (manufacturer == null) {
-            throw new IllegalArgumentException("Виробник не може бути null.");
+    public void setBrand(String brand) {
+        if (brand == null || brand.trim().isEmpty()) {
+            throw new IllegalArgumentException("Бренд не може бути порожнім.");
         }
-        this.manufacturer = new Manufacturer(manufacturer);
+        this.brand = brand.trim();
     }
 
     public String getModel() {
@@ -84,17 +76,6 @@ public class Phone {
             throw new IllegalArgumentException("Ціна має бути додатним числом.");
         }
         this.price = price;
-    }
-
-    public int getStorageGb() {
-        return storageGb;
-    }
-
-    public void setStorageGb(int storageGb) {
-        if (storageGb <= 0) {
-            throw new IllegalArgumentException("Обсяг пам'яті має бути більшим за 0 ГБ.");
-        }
-        this.storageGb = storageGb;
     }
 
     public int getBatteryMah() {
@@ -121,9 +102,9 @@ public class Phone {
 
     @Override
     public String toString() {
-        return "Phone{manufacturer=" + manufacturer + ", model='" + model
+        return getDeviceType() + " {brand='" + brand + "', model='" + model
                 + "', color=" + color + ", price=" + price
-                + " грн, storage=" + storageGb + " ГБ, battery=" + batteryMah + " мА·год}";
+                + " грн, battery=" + batteryMah + " мА·год}";
     }
 
     @Override
@@ -136,15 +117,14 @@ public class Phone {
         }
         Phone phone = (Phone) o;
         return Double.compare(phone.price, price) == 0
-                && storageGb == phone.storageGb
                 && batteryMah == phone.batteryMah
-                && Objects.equals(manufacturer, phone.manufacturer)
+                && Objects.equals(brand, phone.brand)
                 && Objects.equals(model, phone.model)
                 && color == phone.color;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(manufacturer, model, price, storageGb, batteryMah, color);
+        return Objects.hash(brand, model, price, batteryMah, color);
     }
 }
