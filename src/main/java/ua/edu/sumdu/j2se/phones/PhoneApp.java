@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Консольний драйвер із завантаженням даних із файлу на старті та збереженням при виході.
+ * Консольний драйвер з пошуком у колекції (Практична робота №10).
  */
 public class PhoneApp {
 
@@ -13,7 +13,7 @@ public class PhoneApp {
 
     public static void main(String[] args) {
         System.out.println("====================================================");
-        System.out.println("Практична робота №9 — Збереження ієрархії у файлах");
+        System.out.println("Практична робота №10 — Пошук у колекціях");
         System.out.println("Виконав: Свистюр Дмитро Сергійович, група ІН-42/2");
         System.out.println("====================================================");
 
@@ -29,19 +29,18 @@ public class PhoneApp {
 
             switch (choice) {
                 case "1":
-                    handleCreateSubmenu(scanner, phones);
+                    handleSearchSubmenu(scanner, phones);
                     break;
                 case "2":
-                    printPhones(phones);
+                    handleCreateSubmenu(scanner, phones);
                     break;
                 case "3":
-                    phones = PhoneJsonStorage.loadFromJson(JSON_FILE);
-                    System.out.println("Завантажено об'єктів з " + JSON_FILE + ": " + phones.size());
+                    printPhones(phones);
                     break;
                 case "4":
                     PhoneFileStorage.saveToFile(phones, TXT_FILE);
                     PhoneJsonStorage.saveToJson(phones, JSON_FILE);
-                    System.out.println("Дані збережено у " + TXT_FILE + " та " + JSON_FILE + ". Роботу завершено.");
+                    System.out.println("Дані збережено. Роботу завершено.");
                     running = false;
                     break;
                 default:
@@ -55,11 +54,113 @@ public class PhoneApp {
 
     private static void printMainMenu() {
         System.out.println("\nГоловне меню:");
-        System.out.println("1. Створити новий об'єкт");
-        System.out.println("2. Вивести інформацію про всі об'єкти");
-        System.out.println("3. Перезавантажити колекцію з input.json");
-        System.out.println("4. Зберегти дані (input.txt + input.json) і вийти");
+        System.out.println("1. Пошук об'єкта");
+        System.out.println("2. Створити новий об'єкт");
+        System.out.println("3. Вивести інформацію про всі об'єкти");
+        System.out.println("4. Зберегти дані і вийти");
         System.out.print("Ваш вибір: ");
+    }
+
+    private static void handleSearchSubmenu(Scanner scanner, ArrayList<Phone> phones) {
+        System.out.println("\nПошук об'єкта:");
+        System.out.println("1. Пошук за брендом");
+        System.out.println("2. Пошук за діапазоном цін");
+        System.out.println("3. Пошук за кольором");
+        System.out.println("0. Повернутися до головного меню");
+        System.out.print("Ваш вибір: ");
+
+        String choice = scanner.nextLine().trim();
+        ArrayList<Phone> found;
+
+        switch (choice) {
+            case "1": {
+                String brand = readLine(scanner, "Введіть бренд: ");
+                found = searchByBrand(phones, brand);
+                printSearchResults(found);
+                break;
+            }
+            case "2": {
+                double minPrice = readDouble(scanner, "Мінімальна ціна (грн): ");
+                double maxPrice = readDouble(scanner, "Максимальна ціна (грн): ");
+                found = searchByPriceRange(phones, minPrice, maxPrice);
+                printSearchResults(found);
+                break;
+            }
+            case "3": {
+                PhoneColor color = readColor(scanner);
+                found = searchByColor(phones, color);
+                printSearchResults(found);
+                break;
+            }
+            case "0":
+                return;
+            default:
+                System.out.println("Невідомий критерій пошуку.");
+                break;
+        }
+    }
+
+    /**
+     * Шукає телефони за брендом без зміни вхідної колекції.
+     */
+    public static ArrayList<Phone> searchByBrand(ArrayList<Phone> phones, String brand) {
+        ArrayList<Phone> result = new ArrayList<>();
+        if (phones == null || brand == null || brand.trim().isEmpty()) {
+            return result;
+        }
+        String target = brand.trim().toLowerCase();
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (phone.getBrand().toLowerCase().contains(target)) {
+                result.add(phone);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає телефони у заданому діапазоні цін без зміни вхідної колекції.
+     */
+    public static ArrayList<Phone> searchByPriceRange(ArrayList<Phone> phones, double minPrice, double maxPrice) {
+        ArrayList<Phone> result = new ArrayList<>();
+        if (phones == null || minPrice > maxPrice) {
+            return result;
+        }
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (phone.getPrice() >= minPrice && phone.getPrice() <= maxPrice) {
+                result.add(phone);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Шукає телефони за кольором корпусу без зміни вхідної колекції.
+     */
+    public static ArrayList<Phone> searchByColor(ArrayList<Phone> phones, PhoneColor color) {
+        ArrayList<Phone> result = new ArrayList<>();
+        if (phones == null || color == null) {
+            return result;
+        }
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (phone.getColor() == color) {
+                result.add(phone);
+            }
+        }
+        return result;
+    }
+
+    private static void printSearchResults(ArrayList<Phone> found) {
+        if (found.isEmpty()) {
+            System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
+            return;
+        }
+        System.out.println("Знайдено об'єктів: " + found.size());
+        for (int i = 0; i < found.size(); i++) {
+            System.out.println((i + 1) + ". " + found.get(i));
+        }
     }
 
     private static void handleCreateSubmenu(Scanner scanner, ArrayList<Phone> phones) {
@@ -142,8 +243,7 @@ public class PhoneApp {
         }
         System.out.println("\nУсі пристрої (" + phones.size() + " шт.):");
         for (int i = 0; i < phones.size(); i++) {
-            Phone item = phones.get(i);
-            System.out.println((i + 1) + ". " + item.toString());
+            System.out.println((i + 1) + ". " + phones.get(i));
         }
     }
 
