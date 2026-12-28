@@ -142,6 +142,7 @@ public class PhoneApp {
         System.out.println("1. Пошук за брендом");
         System.out.println("2. Пошук за діапазоном цін");
         System.out.println("3. Пошук за кольором");
+        System.out.println("4. Пошук за UUID");
         System.out.println("0. Повернутися до головного меню");
         System.out.print("Ваш вибір: ");
 
@@ -159,6 +160,20 @@ public class PhoneApp {
             case "3":
                 printSearchResults(store.searchByColor(readColor(scanner)), store);
                 break;
+            case "4": {
+                String uuidStr = readLine(scanner, "Введіть UUID: ");
+                try {
+                    Phone found = store.findByUuid(uuidStr);
+                    if (found == null) {
+                        System.out.println("Об'єкт із таким UUID не знайдено.");
+                    } else {
+                        System.out.println("Знайдено: " + found);
+                    }
+                } catch (IllegalArgumentException ex) {
+                    System.out.println("Помилка: некоректний формат UUID.");
+                }
+                break;
+            }
             case "0":
                 return;
             default:

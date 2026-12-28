@@ -1,6 +1,7 @@
 package ua.edu.sumdu.j2se.phones;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 /**
  * Магазин телефонів: агрегує колекцію Phone та обліковує кількість через Integer.
@@ -124,5 +125,22 @@ public class Store {
             }
         }
         return result;
+    }
+
+    /**
+     * Шукає об'єкт у колекції за рядковим UUID. Кидає IllegalArgumentException при некоректному форматі UUID.
+     */
+    public Phone findByUuid(String uuidText) {
+        if (uuidText == null || uuidText.trim().isEmpty()) {
+            throw new IllegalArgumentException("UUID не може бути порожнім.");
+        }
+        UUID target = UUID.fromString(uuidText.trim());
+        for (int i = 0; i < phones.size(); i++) {
+            Phone phone = phones.get(i);
+            if (target.equals(phone.getUuid())) {
+                return phone;
+            }
+        }
+        return null;
     }
 }
