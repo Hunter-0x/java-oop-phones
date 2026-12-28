@@ -3,11 +3,9 @@ package ua.edu.sumdu.j2se.phones;
 import java.util.Objects;
 
 /**
- * Модель мобільного телефону з агрегацією виробника, кольором enum та лічильником екземплярів.
+ * Базовий клас мобільного телефону.
  */
 public class Phone {
-
-    private static int createdCount = 0;
 
     private Manufacturer manufacturer;
     private String model;
@@ -27,7 +25,6 @@ public class Phone {
         setStorageGb(storageGb);
         setBatteryMah(batteryMah);
         setColor(color);
-        createdCount++;
     }
 
     /**
@@ -43,14 +40,6 @@ public class Phone {
         this.storageGb = other.storageGb;
         this.batteryMah = other.batteryMah;
         this.color = other.color;
-        createdCount++;
-    }
-
-    /**
-     * Повертає кількість створених об'єктів Phone.
-     */
-    public static int getCreatedCount() {
-        return createdCount;
     }
 
     public Manufacturer getManufacturer() {
