@@ -7,6 +7,8 @@ import java.util.Objects;
  */
 public class Phone {
 
+    private static int createdCount = 0;
+
     private String brand;
     private String model;
     private double price;
@@ -24,6 +26,7 @@ public class Phone {
         setPrice(price);
         setStorageGb(storageGb);
         setBatteryMah(batteryMah);
+        createdCount++;
     }
 
     /**
@@ -38,6 +41,14 @@ public class Phone {
         this.price = other.price;
         this.storageGb = other.storageGb;
         this.batteryMah = other.batteryMah;
+        createdCount++;
+    }
+
+    /**
+     * Повертає кількість створених об'єктів Phone.
+     */
+    public static int getCreatedCount() {
+        return createdCount;
     }
 
     public String getBrand() {
